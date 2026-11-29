@@ -438,7 +438,8 @@ function pinIcon(name) {
 function setTiles() {
   const dark = css('color-scheme') === 'dark';
   tileLayer?.remove();
-  tileLayer = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, { maxZoom: 10, subdomains: 'abcd', attribution: '© OpenStreetMap © CARTO' }).addTo(map);
+  const style = dark ? 'Canvas/World_Dark_Gray_Base' : 'Canvas/World_Light_Gray_Base';
+  tileLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${style}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 10, attribution: 'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors' }).addTo(map);
 }
 function drawMap() {
   if (!S.forecast) { $('#mapbox').innerHTML = '<p class="meta" style="padding:1.25rem">Forecast data is not available.</p>'; return; }
