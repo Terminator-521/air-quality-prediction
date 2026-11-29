@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hawa – India air quality, now and next week</title>
+  <meta name="description" content="Live air quality for Indian cities, a 7-day AQI forecast with a likely range, pollutant breakdown and a year-by-year history.">
+  <meta name="theme-color" content="#E6EBF1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F26A1B'/%3E%3Crect x='7' y='16' width='4' height='9' rx='1.5' fill='white'/%3E%3Crect x='14' y='10' width='4' height='15' rx='1.5' fill='white'/%3E%3Crect x='21' y='13' width='4' height='12' rx='1.5' fill='white'/%3E%3C/svg%3E">
+  <link rel="preload" href="vendor/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="app">
+    <nav class="rail" aria-label="Sections">
+      <a class="logo" href="#overview" aria-label="Hawa home">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="5" y="16" width="5" height="11" rx="2" fill="#fff"/><rect x="13.5" y="8" width="5" height="19" rx="2" fill="#fff"/><rect x="22" y="12" width="5" height="15" rx="2" fill="#fff"/></svg>
+      </a>
+      <ul class="rail-links">
+        <li><a href="#overview" data-nav="overview"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a></li>
+        <li><a href="#pollutants" data-nav="pollutants"><svg class="ic"><use href="#i-wind"/></svg><span>Pollutants</span></a></li>
+        <li><a href="#forecast" data-nav="forecast"><svg class="ic"><use href="#i-trend"/></svg><span>Forecast</span></a></li>
+        <li><a href="#map" data-nav="map"><svg class="ic"><use href="#i-pin"/></svg><span>Map</span></a></li>
+        <li><a href="#history" data-nav="history"><svg class="ic"><use href="#i-cal"/></svg><span>History</span></a></li>
+        <li><a href="#model" data-nav="model"><svg class="ic"><use href="#i-flask"/></svg><span>Model</span></a></li>
+      </ul>
+      <button id="theme" class="raised round" type="button" aria-label="Switch between light and dark theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+    </nav>
+
+    <div class="stage">
+      <header class="top">
+        <ol class="crumbs" aria-label="Breadcrumb"><li>Hawa</li><li>India</li><li aria-current="page" id="crumb-city">Delhi</li></ol>
+        <div class="top-actions">
+          <form class="finder" role="search" onsubmit="return false">
+            <label for="q" class="sr">Search for a city or town in India</label>
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a city or town" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+            <ul id="results" role="listbox" hidden></ul>
+          </form>
+          <button id="refresh" class="btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+        </div>
+      </header>
+
+      <main id="main">
+        <section id="overview" aria-labelledby="h-over">
+          <p class="stamp" id="stamp"></p>
+          <h1 id="h-over">Air quality at a glance</h1>
+          <div class="tabs-row">
+            <div id="city-tabs" class="tabs" role="group" aria-label="Cities"></div>
+            <span id="live-chip" class="pill"></span>
+          </div>
+          <p id="notice" class="notice" role="status" hidden></p>
+
+          <div class="kpis" id="kpis" aria-live="polite"></div>
+
+          <div class="ov-grid">
+            <article class="card chart-card" aria-labelledby="h-chart">
+              <div class="card-head">
+                <h2 id="h-chart">AQI · last 45 days and next 7</h2>
+                <ul class="key" id="chart-key"></ul>
+              </div>
+              <div class="chart-box"><canvas id="ovchart" role="img" aria-label="Recorded AQI for the last 45 days followed by the forecast and its likely range"></canvas></div>
+              <ul class="foot-chips" id="chart-chips"></ul>
+            </article>
+
+            <article class="card dial-card" aria-labelledby="h-dial">
+              <div class="card-head"><h2 id="h-dial">AQI dial</h2><span id="dial-pill" class="pill"></span></div>
+              <div id="dial" class="dial"></div>
+              <div id="dial-seg" class="seg" role="group" aria-label="Choose a day for the dial"></div>
+              <div class="stepper">
+                <button id="dial-prev" class="raised round sm" type="button" aria-label="Previous day"><svg class="ic"><use href="#i-left"/></svg></button>
+                <div class="step-val" id="dial-day" aria-live="polite"></div>
+                <button id="dial-next" class="raised round sm" type="button" aria-label="Next day"><svg class="ic"><use href="#i-right"/></svg></button>
+              </div>
+            </article>
+          </div>
+          <details class="scale card-plain">
+            <summary>What the colours mean</summary>
+            <ul id="legend" class="legend"></ul>
+            <p id="advice" class="advice"></p>
+          </details>
+        </section>
+
+        <section class="sec" id="pollutants" aria-labelledby="live-h">
+          <div class="sec-head"><h2 id="live-h">Live pollutants</h2><p id="live-meta" class="meta"></p></div>
+          <div id="tiles" class="tiles"></div>
+          <article class="card chart-card slim">
+            <div class="card-head"><h3 id="outlook-h">Next five days: Open-Meteo model and Hawa</h3></div>
+            <div class="chart-box short"><canvas id="outlook" role="img" aria-label="Line chart comparing the Open-Meteo model forecast with this site's forecast"></canvas></div>
+            <p id="outlook-note" class="meta"></p>
+          </article>
+        </section>
+
+        <section class="sec" id="forecast" aria-labelledby="fc-h">
+          <div class="sec-head"><h2 id="fc-h">Seven-day forecast</h2><p id="fc-meta" class="meta"></p></div>
+          <ol id="fc-strip" class="fc-strip"></ol>
+          <div class="fc-grid">
+            <article class="card"><div class="table-wrap"><table id="fctable"></table></div></article>
+            <div class="stack-col">
+              <article id="dom-card" class="card dom-card" hidden></article>
+              <article id="why-card" class="card dom-card" hidden></article>
+            </div>
+          </div>
+        </section>
+
+        <section class="sec" id="map" aria-labelledby="map-h">
+          <div class="sec-head"><h2 id="map-h">Across India</h2><p id="map-meta" class="meta"></p></div>
+          <div class="map-grid">
+            <div id="mapbox" class="mapbox" role="application" aria-label="Map of tracked cities coloured by AQI"></div>
+            <article class="card rank-card">
+              <div class="seg" role="tablist" aria-label="Ranking order">
+                <button type="button" role="tab" aria-selected="true" data-sort="worst">Most polluted</button>
+                <button type="button" role="tab" aria-selected="false" data-sort="best">Cleanest</button>
+              </div>
+              <ol id="rank" class="rank"></ol>
+            </article>
+          </div>
+        </section>
+
+        <section class="sec" id="history" aria-labelledby="yr-h">
+          <div class="sec-head"><h2 id="yr-h">A year of air</h2><div id="years" class="seg" role="group" aria-label="Choose a year"></div></div>
+          <article class="card">
+            <div id="cal-wrap" class="cal-wrap"><div id="cal" class="cal"></div></div>
+            <div id="year-summary" class="year-summary"></div>
+          </article>
+          <article class="card chart-card" id="trend-card" hidden>
+            <div class="card-head"><h3 id="trend-h">Yearly average, with and without weather luck</h3><ul class="key" id="trend-key"></ul></div>
+            <div class="chart-box short"><canvas id="trend" role="img" aria-label="Yearly average AQI, raw and adjusted for weather"></canvas></div>
+            <p id="trend-note" class="meta"></p>
+          </article>
+        </section>
+
+        <section class="sec" id="model" aria-labelledby="md-h">
+          <div class="sec-head"><h2 id="md-h">Data and model</h2><p id="md-meta" class="meta"></p></div>
+          <div class="md-grid">
+            <article class="card">
+              <h3>How the forecast is made</h3>
+              <ol class="flow">
+                <li><b>Collect.</b> A scheduled job pulls hourly pollutant readings for every tracked city from Open-Meteo every few hours and saves them to this site's data files.</li>
+                <li><b>Combine.</b> Those readings join official daily AQI from CPCB (2022–2025) and a Kaggle history for five metros (from 2018).</li>
+                <li><b>Learn.</b> A gradient-boosted model learns how AQI moves from the last three weeks, the season, the crop-burning period, the weather forecast and nearby cities, once per forecast day. Open-Meteo readings are adjusted to the CPCB scale so forecasts stay current.</li>
+                <li><b>Publish.</b> The forecast and its likely range are written to the files this page reads, and the site redeploys.</li>
+              </ol>
+              <p class="small" id="sources-note"></p>
+            </article>
+            <article class="card">
+              <h3>How accurate is it?</h3>
+              <p class="small" id="acc-intro"></p>
+              <div class="table-wrap"><table id="acc"></table></div>
+            </article>
+          </div>
+          <div class="md-grid">
+            <article class="card" id="track-card">
+              <h3>Track record</h3>
+              <p class="small" id="track-intro"></p>
+              <div class="table-wrap"><table id="track"></table></div>
+            </article>
+            <article class="card" id="extra-card">
+              <h3>Severe days, seasons and what helped</h3>
+              <p class="small" id="extra-intro"></p>
+              <div class="table-wrap"><table id="events"></table></div>
+              <div class="table-wrap"><table id="ablate"></table></div>
+              <div class="table-wrap"><table id="calib"></table></div>
+            </article>
+          </div>
+          <p class="small fine">Hawa is a student project, not an official advisory. AQI here follows the CPCB National AQI. For health decisions, check the CPCB or your local authority.</p>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <p>Data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality API</a> (CAMS), <a href="https://cpcb.nic.in/" rel="noopener">CPCB</a>, Kaggle India AQI datasets. Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" rel="noopener">CARTO</a>.</p>
+      </footer>
+    </div>
+
+    <nav class="dock" aria-label="Sections (mobile)">
+      <a href="#overview" data-nav="overview"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#pollutants" data-nav="pollutants"><svg class="ic"><use href="#i-wind"/></svg><span>Live</span></a>
+      <a href="#forecast" data-nav="forecast"><svg class="ic"><use href="#i-trend"/></svg><span>Forecast</span></a>
+      <a href="#map" data-nav="map"><svg class="ic"><use href="#i-pin"/></svg><span>Map</span></a>
+      <a href="#history" data-nav="history"><svg class="ic"><use href="#i-cal"/></svg><span>Year</span></a>
+      <a href="#model" data-nav="model"><svg class="ic"><use href="#i-flask"/></svg><span>Model</span></a>
+    </nav>
+  </div>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
